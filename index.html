@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05131A">
+<meta name="description" content="Upload a photo and get a branded HH Goa 2026 PFP frame or builder boarding pass. #FrameInGoa">
+<meta property="og:title" content="Frame in Goa - HH Goa 2026">
+<meta property="og:description" content="Turn your photo into an HH Goa 2026 PFP frame or builder boarding pass. #FrameInGoa">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<title>Frame in Goa — HH Goa 2026</title>
+<style>
+  :root{
+    --ink:#05131A;
+    --deep:#0B222C;
+    --deeper:#081A22;
+    --line:#1C3A45;
+    --sand:#F4E7CE;
+    --sand-dim:#9FB0B2;
+    --coral:#FF5C38;
+    --mango:#FFB020;
+    --lagoon:#12C6A0;
+    --accent:var(--mango);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(120% 80% at 82% -10%, rgba(255,92,56,.16), transparent 60%),
+      radial-gradient(90% 60% at 8% 0%, rgba(18,198,160,.10), transparent 55%),
+      var(--ink);
+    color:var(--sand);
+    font-family:var(--sans);
+    -webkit-text-size-adjust:100%;
+    min-height:100vh;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 96px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  .mark{display:flex;align-items:center;gap:12px}
+  .mark .glyph{width:44px;height:44px;border-radius:11px;background:linear-gradient(150deg,var(--coral),var(--mango));display:grid;place-items:center;color:var(--ink);font-weight:900;font-size:17px;letter-spacing:.02em;flex:none}
+  .mark h1{margin:0;font-size:19px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;line-height:1.1}
+  .mark p{margin:3px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sand-dim)}
+  .strip{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sand-dim);display:flex;gap:14px;align-items:center;padding-top:8px}
+  .strip b{color:var(--lagoon);font-weight:400}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--deeper);border:1px solid var(--line);padding:6px;border-radius:var(--r);margin-bottom:22px}
+  .tabs button{
+    appearance:none;border:0;background:transparent;color:var(--sand-dim);
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    padding:13px 8px;border-radius:9px;cursor:pointer;transition:background .18s,color .18s;
+  }
+  .tabs button[aria-selected="true"]{background:var(--sand);color:var(--ink);font-weight:600}
+  .tabs button:focus-visible{outline:2px solid var(--mango);outline-offset:2px}
+
+  /* ---------- layout ---------- */
+  .cols{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:900px){
+    .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+    .rail{position:sticky;top:22px}
+  }
+
+  .panel{background:var(--deep);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .panel + .panel{margin-top:14px}
+  .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sand-dim);display:block;margin-bottom:9px}
+
+  /* ---------- dropzone ---------- */
+  .drop{
+    border:1.5px dashed var(--line);border-radius:var(--r);background:rgba(255,255,255,.015);
+    padding:30px 18px;text-align:center;cursor:pointer;transition:border-color .18s,background .18s;
+  }
+  .drop:hover,.drop.over{border-color:var(--mango);background:rgba(255,176,32,.06)}
+  .drop:focus-visible{outline:2px solid var(--mango);outline-offset:3px}
+  .drop .big{font-size:15px;font-weight:700;letter-spacing:.01em}
+  .drop .sm{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--sand-dim);margin-top:7px;text-transform:uppercase}
+  .drop svg{display:block;margin:0 auto 12px;color:var(--mango)}
+
+  /* ---------- cropper ---------- */
+  #cropStage[hidden]{display:none}
+  .cropbox{position:relative;width:100%;max-width:330px;margin:0 auto;aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:#000;touch-action:none;cursor:grab}
+  .cropbox:active{cursor:grabbing}
+  .cropbox canvas{width:100%;height:100%;display:block}
+  .cropbox .veil{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(244,231,206,.25)}
+  .cropbox .veil::before{content:"";position:absolute;inset:0;background:
+    linear-gradient(to right,rgba(244,231,206,.16) 1px,transparent 1px) 33.33% 0/33.33% 100%,
+    linear-gradient(to bottom,rgba(244,231,206,.16) 1px,transparent 1px) 0 33.33%/100% 33.33%}
+  .cropbar{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .cropbar span{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--sand-dim)}
+  input[type=range]{flex:1;accent-color:var(--mango);height:26px}
+  .hint{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--sand-dim);text-align:center;margin:10px 0 0;text-transform:uppercase}
+
+  /* ---------- fields ---------- */
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  input[type=text]{
+    width:100%;background:var(--deeper);border:1px solid var(--line);border-radius:10px;
+    color:var(--sand);font-family:var(--sans);font-size:15px;padding:12px 13px;
+  }
+  input[type=text]::placeholder{color:#5D7379}
+  input[type=text]:focus{outline:none;border-color:var(--mango);box-shadow:0 0 0 3px rgba(255,176,32,.13)}
+  .titlerow{display:flex;gap:8px}
+  .titlerow input{background:var(--ink);color:var(--mango);font-family:var(--mono);font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+  .roll{
+    flex:none;width:48px;border:1px solid var(--line);background:var(--deeper);color:var(--sand);
+    border-radius:10px;cursor:pointer;font-size:18px;transition:border-color .18s,color .18s;
+  }
+  .roll:hover{border-color:var(--mango);color:var(--mango)}
+  .roll:focus-visible{outline:2px solid var(--mango);outline-offset:2px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--deeper);color:var(--sand-dim);border-radius:99px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    padding:8px 13px;cursor:pointer;transition:.18s;
+  }
+  .chip:hover{border-color:var(--sand-dim);color:var(--sand)}
+  .chip[aria-pressed="true"]{background:var(--sand);color:var(--ink);border-color:var(--sand);font-weight:600}
+  .chip:focus-visible{outline:2px solid var(--mango);outline-offset:2px}
+
+  /* ---------- preview ---------- */
+  .stage{background:var(--deeper);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px}
+  .canvas-hold{
+    display:grid;place-items:center;min-height:200px;
+    background:
+      linear-gradient(45deg,rgba(244,231,206,.03) 25%,transparent 25%,transparent 75%,rgba(244,231,206,.03) 75%) 0 0/22px 22px,
+      linear-gradient(45deg,rgba(244,231,206,.03) 25%,transparent 25%,transparent 75%,rgba(244,231,206,.03) 75%) 11px 11px/22px 22px;
+    border-radius:10px;padding:14px;
+  }
+  .canvas-hold canvas{max-width:100%;max-height:62vh;height:auto;display:block;border-radius:4px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .canvas-hold canvas.round{border-radius:50%;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .empty{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5D7379;text-align:center;padding:56px 10px;line-height:2}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .btn{
+    appearance:none;border:0;border-radius:11px;padding:15px 12px;cursor:pointer;
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+    transition:transform .12s,filter .18s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:2px solid var(--mango);outline-offset:3px}
+  .btn[disabled]{opacity:.34;cursor:not-allowed}
+  .btn-dl{background:var(--sand);color:var(--ink)}
+  .btn-x{background:linear-gradient(140deg,var(--coral),var(--mango));color:var(--ink)}
+  .btn:not([disabled]):hover{filter:brightness(1.08)}
+  .cap{font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--sand-dim);letter-spacing:.04em;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;white-space:pre-wrap}
+
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#4E656B;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);
+    background:var(--sand);color:var(--ink);border-radius:11px;padding:13px 18px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;max-width:min(92vw,460px);
+    line-height:1.6;box-shadow:0 14px 40px rgba(0,0,0,.55);z-index:50;transition:transform .32s cubic-bezier(.2,.9,.3,1);
+  }
+  #toast.show{transform:translate(-50%,0)}
+  #toast.bad{background:var(--coral);color:#1A0A06}
+  .reveal{animation:rise .4s cubic-bezier(.2,.9,.3,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="mark">
+      <div class="glyph">HH</div>
+      <div>
+        <h1>Hacker House Goa</h1>
+        <p>Frame generator · Edition 2026</p>
+      </div>
+    </div>
+    <div class="strip"><span>15°N 74°E</span><b>●</b><span>Arrivals 2026</span></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Output format">
+    <button role="tab" id="tabA" aria-selected="true" aria-controls="cols">Format A — PFP frame</button>
+    <button role="tab" id="tabB" aria-selected="false" aria-controls="cols">Format B — Boarding pass</button>
+  </div>
+
+  <div class="cols" id="cols">
+    <div>
+      <div class="panel">
+        <span class="lbl">01 · Your photo</span>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a photo">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+          </svg>
+          <div class="big" id="dropTitle">Drop a photo, or tap to choose</div>
+          <div class="sm" id="dropSub">JPG · PNG · WEBP · HEIC · any shape</div>
+        </div>
+        <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
+
+        <div id="cropStage" hidden style="margin-top:16px">
+          <div class="cropbox" id="cropbox">
+            <canvas id="cropCanvas" width="660" height="660"></canvas>
+            <div class="veil"></div>
+          </div>
+          <div class="cropbar">
+            <span>ZOOM</span>
+            <input type="range" id="zoom" min="100" max="400" value="100" aria-label="Zoom">
+            <button class="chip" id="resetCrop" type="button">Fit</button>
+          </div>
+          <p class="hint">Drag to reposition · pinch or scroll to zoom</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="lbl">02 · Colourway</span>
+        <div class="chips" id="ways">
+          <button class="chip" data-way="sunset" aria-pressed="true" type="button">Sunset</button>
+          <button class="chip" data-way="lagoon" aria-pressed="false" type="button">Lagoon</button>
+          <button class="chip" data-way="midnight" aria-pressed="false" type="button">Midnight</button>
+        </div>
+      </div>
+
+      <div class="panel" id="fieldsPanel" hidden>
+        <span class="lbl">03 · Pass details</span>
+        <div class="field">
+          <label class="lbl" for="fName">Name</label>
+          <input type="text" id="fName" maxlength="26" placeholder="Ada Menezes" autocomplete="name">
+        </div>
+        <div class="field">
+          <label class="lbl" for="fStack">Stack / role</label>
+          <input type="text" id="fStack" maxlength="30" placeholder="Rust · infra · half a designer">
+        </div>
+        <div class="field">
+          <label class="lbl" for="fTitle">Builder title <span style="color:#4E656B">— generated</span></label>
+          <div class="titlerow">
+            <input type="text" id="fTitle" maxlength="26" readonly aria-live="polite">
+            <button class="roll" id="reroll" type="button" title="Re-roll title" aria-label="Re-roll builder title">⟳</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rail">
+      <div class="stage">
+        <span class="lbl" id="stageLbl">Preview · 1024 × 1024 PNG</span>
+        <div class="canvas-hold" id="hold">
+          <div class="empty" id="empty">Awaiting photo<br>—<br>your frame renders here</div>
+          <canvas id="out" hidden></canvas>
+        </div>
+        <div class="actions">
+          <button class="btn btn-dl" id="dl" disabled>Download PNG</button>
+          <button class="btn btn-x" id="share" disabled>Share to X</button>
+        </div>
+        <div class="cap" id="capBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>#FrameInGoa</span>
+    <span>Renders on your device · nothing uploaded</span>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================ brand tokens ============================ */
+const C = {
+  ink:"#05131A", deep:"#0B222C", sand:"#F4E7CE", sandDim:"#9FB0B2",
+  coral:"#FF5C38", mango:"#FFB020", lagoon:"#12C6A0", line:"#1C3A45"
+};
+const WAYS = {
+  sunset:   { a:C.coral,  b:C.mango,  c:"#FF7E4D", text:C.ink,  ground:C.ink,  accent:C.mango },
+  lagoon:   { a:C.lagoon, b:"#7BE8C4",c:"#0FA98A", text:C.ink,  ground:C.ink,  accent:C.lagoon },
+  midnight: { a:C.deep,   b:"#123544",c:C.deep,   text:C.sand, ground:"#020C11", accent:C.mango }
+};
+const SANS = w => s => `${w} ${s}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+const BLACK = SANS(900), BOLD = SANS(700);
+const MONO = (w,s) => `${w} ${s}px ui-monospace,"SF Mono",Menlo,Consolas,monospace`;
+const CAPTIONS = {
+  A: "Locked in for HH Goa 2026 🌴\nnew pfp, same terminal.\n\n#FrameInGoa",
+  B: name => `${name ? name + " is" : "I'm"} boarding for HH Goa 2026 🌴\nsee you on the sand.\n\n#FrameInGoa`
+};
+
+/* ============================ state ============================ */
+const S = {
+  format:"A", way:"sunset", img:null,
+  zoom:1, ox:0, oy:0,          // crop offsets in output-square units
+  name:"", stack:"", titleSalt:0, title:"",
+  blob:null, dirty:true
+};
+
+/* ============================ dom ============================ */
+const $ = id => document.getElementById(id);
+const drop=$("drop"), fileIn=$("file"), cropStage=$("cropStage"), cropbox=$("cropbox"),
+      cropCv=$("cropCanvas"), zoomIn=$("zoom"), out=$("out"), hold=$("hold"), empty=$("empty"),
+      dlBtn=$("dl"), shareBtn=$("share"), capBox=$("capBox"), stageLbl=$("stageLbl"),
+      fieldsPanel=$("fieldsPanel"), fName=$("fName"), fStack=$("fStack"), fTitle=$("fTitle");
+const octx = out.getContext("2d");
+const cctx = cropCv.getContext("2d");
+
+/* ============================ toast ============================ */
+let toastT;
+function toast(msg, bad){
+  const t = $("toast");
+  t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), bad ? 6500 : 3200);
+}
+
+/* ============================ hashing / generators ============================ */
+function hash(str){
+  let h = 2166136261 >>> 0;
+  for (let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+const ADJ = ["Midnight","Sunburnt","Barefoot","Feral","Low-Latency","Monsoon","Caffeinated","Offline",
+             "Recursive","Sandy","Unhinged","Tidal","Nocturnal","Salt-Crusted","Overclocked","Beachside"];
+const NOUN = ["Shipper","Refactorer","Deploy Goblin","Prompt Whisperer","Kernel Gremlin","Pixel Pusher",
+              "Rate Limiter","Merge Conflict","Daemon","Bug Farmer","Latency Hunter","Commit Machine",
+              "Schema Wrangler","Cold Starter","Edge Case","Rubber Duck"];
+function makeTitle(){
+  const h = hash((S.name||"builder") + "|" + (S.stack||"") + "|" + S.titleSalt);
+  return ADJ[h % ADJ.length] + " " + NOUN[(h >>> 8) % NOUN.length];
+}
+function passData(){
+  const h = hash((S.name||"builder") + (S.stack||"") + "goa26");
+  return {
+    id: "HHG-" + (h % 46656).toString(36).toUpperCase().padStart(3,"0") + "-26",
+    gate: String((h >>> 5) % 12 + 1).padStart(2,"0"),
+    seat: ((h >>> 11) % 30 + 1) + "ABCDF"[(h >>> 17) % 5],
+    h
+  };
+}
+
+/* ============================ canvas text helpers ============================ */
+// Manual letter-spacing: ctx.letterSpacing isn't universal, so we place glyphs ourselves.
+function trackedWidth(ctx, text, sp){
+  let w = 0;
+  for (const ch of text) w += ctx.measureText(ch).width + sp;
+  return w - (text.length ? sp : 0);
+}
+function tracked(ctx, text, x, y, sp, align){
+  const w = trackedWidth(ctx, text, sp);
+  let cx = align === "center" ? x - w/2 : align === "right" ? x - w : x;
+  const prev = ctx.textAlign; ctx.textAlign = "left";
+  for (const ch of text){ ctx.fillText(ch, cx, y); cx += ctx.measureText(ch).width + sp; }
+  ctx.textAlign = prev;
+  return w;
+}
+// Shrink until it fits, then draw tracked.
+function fitTracked(ctx, text, x, y, maxW, start, min, fontFn, spRatio, align){
+  let size = start, sp;
+  for(;;){
+    ctx.font = fontFn(size); sp = size * spRatio;
+    if (trackedWidth(ctx, text, sp) <= maxW || size <= min) break;
+    size -= 1;
+  }
+  tracked(ctx, text, x, y, sp, align);
+  return size;
+}
+function wrap(ctx, text, maxW, maxLines){
+  const words = text.split(/\s+/).filter(Boolean), lines = [];
+  let cur = "";
+  for (const w of words){
+    const test = cur ? cur + " " + w : w;
+    if (ctx.measureText(test).width > maxW && cur){ lines.push(cur); cur = w; }
+    else cur = test;
+    if (lines.length === maxLines - 1 && ctx.measureText(cur).width > maxW){
+      while (cur.length > 1 && ctx.measureText(cur + "…").width > maxW) cur = cur.slice(0,-1);
+      cur += "…";
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, maxLines);
+}
+function arcText(ctx, text, cx, cy, r, midAngle, size, sp, flip, fill){
+  ctx.save(); ctx.fillStyle = fill; ctx.font = BLACK(size); ctx.textBaseline = "middle"; ctx.textAlign = "center";
+  const chars = [...text];
+  const widths = chars.map(ch => ctx.measureText(ch).width + sp);
+  const total = widths.reduce((a,b)=>a+b,0);
+  const totalAng = total / r;
+  let ang = midAngle - (flip ? -totalAng/2 : totalAng/2);
+  for (let i=0;i<chars.length;i++){
+    const step = (widths[i] / r) * (flip ? -1 : 1);
+    const a = ang + step/2;
+    ctx.save();
+    ctx.translate(cx + Math.cos(a)*r, cy + Math.sin(a)*r);
+    ctx.rotate(a + (flip ? -Math.PI/2 : Math.PI/2));
+    ctx.fillText(chars[i], 0, 0);
+    ctx.restore();
+    ang += step;
+  }
+  ctx.restore();
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+/* grain tile, built once */
+let grain = null;
+function grainPattern(ctx){
+  if (!grain){
+    const g = document.createElement("canvas"); g.width = g.height = 128;
+    const gc = g.getContext("2d"), d = gc.createImageData(128,128);
+    for (let i=0;i<d.data.length;i+=4){
+      const v = 128 + (Math.random()*2-1) * 26;
+      d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=16;
+    }
+    gc.putImageData(d,0,0); grain = g;
+  }
+  return ctx.createPattern(grain,"repeat");
+}
+
+/* The house emblem: a half sun cut by water lines. Used on both formats. */
+function emblem(ctx, cx, cy, r, color){
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = color; ctx.strokeStyle = color;
+  ctx.beginPath(); ctx.arc(0,0,r,Math.PI,0); ctx.closePath(); ctx.fill();  // upper dome
+  ctx.lineWidth = Math.max(1.2, r*0.11); ctx.lineCap = "round";
+  for (let i=0;i<3;i++){                                                    // water lines below
+    const y = r*0.30 + i*r*0.34, half = r*(0.92 - i*0.26);
+    ctx.beginPath(); ctx.moveTo(-half,y); ctx.lineTo(half,y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ============================ image loading ============================ */
+async function decode(file){
+  const opts = { imageOrientation:"from-image" };   // respects iPhone EXIF rotation
+  try { return await createImageBitmap(file, opts); }
+  catch(_){}
+  try { return await createImageBitmap(file); }
+  catch(_){}
+  return await new Promise((res, rej) => {          // last resort: <img> decode path
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); };
+    im.src = url;
+  });
+}
+async function takeFile(file){
+  if (!file) return;
+  const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+  drop.querySelector("#dropTitle").textContent = "Reading photo…";
+  try{
+    const img = await decode(file);
+    S.img = img; S.zoom = 1; S.ox = 0; S.oy = 0; zoomIn.value = 100;
+    cropStage.hidden = false;
+    drop.querySelector("#dropTitle").textContent = "Photo loaded — tap to swap";
+    drop.querySelector("#dropSub").textContent =
+      (img.width|0) + " × " + (img.height|0) + " · " + (file.name||"photo").slice(0,28);
+    drawCrop(); queue();
+    toast("Photo in. Drag it into place.");
+  }catch(e){
+    drop.querySelector("#dropTitle").textContent = "Drop a photo, or tap to choose";
+    if (heic) toast("This browser can't open HEIC. On iPhone: Settings › Camera › Formats › Most Compatible, or re-pick the photo from the Photos picker (iOS converts it there).", true);
+    else toast("Couldn't read that file. Try a JPG or PNG.", true);
+  }
+}
+
+/* ============================ cropper ============================ */
+function coverFit(iw, ih, w, h){ return Math.max(w/iw, h/ih); }
+/* Offsets live in unit space (fraction of the square), so the clamp is
+   scale-invariant and one crop serves both output sizes. */
+function clampOffsets(){
+  if (!S.img) return;
+  const base = coverFit(S.img.width, S.img.height, 1, 1) * S.zoom;
+  const mx = Math.max(0, (S.img.width*base - 1)/2);
+  const my = Math.max(0, (S.img.height*base - 1)/2);
+  S.ox = Math.min(mx, Math.max(-mx, S.ox));
+  S.oy = Math.min(my, Math.max(-my, S.oy));
+}
+/* Draw the cropped square into ctx at (x,y,size). Offsets are stored in unit
+   space (fraction of the square) so one crop serves both formats. */
+function drawPhoto(ctx, x, y, size){
+  const base = coverFit(S.img.width, S.img.height, size, size) * S.zoom;
+  const dw = S.img.width*base, dh = S.img.height*base;
+  const mx = Math.max(0,(dw-size)/2), my = Math.max(0,(dh-size)/2);
+  const ox = Math.min(mx, Math.max(-mx, S.ox*size)), oy = Math.min(my, Math.max(-my, S.oy*size));
+  ctx.drawImage(S.img, x + (size-dw)/2 + ox, y + (size-dh)/2 + oy, dw, dh);
+}
+function drawCrop(){
+  const n = cropCv.width;
+  cctx.fillStyle = "#000"; cctx.fillRect(0,0,n,n);
+  if (S.img) drawPhoto(cctx, 0, 0, n);
+}
+/* pointer pan + pinch */
+const pts = new Map(); let pinch0 = 0, zoom0 = 1;
+cropbox.addEventListener("pointerdown", e => {
+  if (!S.img) return;
+  cropbox.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 2){ pinch0 = spread(); zoom0 = S.zoom; }
+});
+cropbox.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId) || !S.img) return;
+  const p = pts.get(e.pointerId), rect = cropbox.getBoundingClientRect();
+  if (pts.size === 1){
+    S.ox += (e.clientX - p.x) / rect.width;
+    S.oy += (e.clientY - p.y) / rect.height;
+  }
+  p.x = e.clientX; p.y = e.clientY;
+  if (pts.size === 2 && pinch0){
+    setZoom(zoom0 * (spread()/pinch0));
+  }
+  clampOffsets(); drawCrop(); queue();
+});
+["pointerup","pointercancel","pointerleave"].forEach(t =>
+  cropbox.addEventListener(t, e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; }));
+function spread(){
+  const a = [...pts.values()];
+  return Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y) || 1;
+}
+cropbox.addEventListener("wheel", e => {
+  if (!S.img) return;
+  e.preventDefault();
+  setZoom(S.zoom * (e.deltaY < 0 ? 1.08 : 1/1.08));
+  drawCrop(); queue();
+}, {passive:false});
+function setZoom(z){
+  S.zoom = Math.min(4, Math.max(1, z));
+  zoomIn.value = Math.round(S.zoom*100);
+  clampOffsets();
+}
+zoomIn.addEventListener("input", () => { setZoom(zoomIn.value/100); drawCrop(); queue(); });
+$("resetCrop").addEventListener("click", () => { S.zoom=1; S.ox=0; S.oy=0; zoomIn.value=100; drawCrop(); queue(); });
+
+/* ============================ FORMAT A — PFP frame ============================ */
+function renderPFP(ctx){
+  const N = 1024, cx = N/2, cy = N/2, w = WAYS[S.way];
+  const R = N/2, BAND = 82, RI = R - BAND;
+
+  ctx.fillStyle = w.ground; ctx.fillRect(0,0,N,N);
+
+  // ring band
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.arc(cx,cy,RI,0,7,true); ctx.clip();
+  let g;
+  if (ctx.createConicGradient){
+    g = ctx.createConicGradient(-Math.PI/2, cx, cy);
+    g.addColorStop(0, w.a); g.addColorStop(.28, w.b); g.addColorStop(.55, w.c);
+    g.addColorStop(.78, w.b); g.addColorStop(1, w.a);
+  } else {
+    g = ctx.createLinearGradient(0,0,N,N);
+    g.addColorStop(0,w.a); g.addColorStop(.5,w.b); g.addColorStop(1,w.c);
+  }
+  ctx.fillStyle = g; ctx.fillRect(0,0,N,N);
+  ctx.fillStyle = grainPattern(ctx); ctx.fillRect(0,0,N,N);
+  ctx.restore();
+
+  // tick ruler on the inner edge of the band — a compass, not decoration
+  ctx.save(); ctx.strokeStyle = w.text; ctx.lineCap = "butt";
+  for (let i=0;i<72;i++){
+    const a = i/72 * Math.PI*2 - Math.PI/2, major = i % 6 === 0;
+    ctx.globalAlpha = major ? .55 : .22; ctx.lineWidth = major ? 3 : 1.6;
+    const r1 = RI + 6, r2 = RI + (major ? 20 : 12);
+    ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(a)*r1, cy+Math.sin(a)*r1);
+    ctx.lineTo(cx+Math.cos(a)*r2, cy+Math.sin(a)*r2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // photo
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,RI+1,0,7); ctx.clip();
+  if (S.img) drawPhoto(ctx, cx-RI-1, cy-RI-1, (RI+1)*2);
+  else { ctx.fillStyle = C.deep; ctx.fillRect(0,0,N,N); }
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = w.ground; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(cx,cy,RI+2.5,0,7); ctx.stroke(); ctx.restore();
+
+  // curved wordmark
+  const tr = R - BAND/2 + 2;
+  arcText(ctx, "HACKER HOUSE", cx, cy, tr - 1, -Math.PI/2, 45, 14, false, w.text);
+  arcText(ctx, "GOA · 2026",   cx, cy, tr + 3,  Math.PI/2, 45, 14, true,  w.text);
+
+  // emblems at the 3 and 9 o'clock joins
+  emblem(ctx, cx - tr, cy, 20, w.text);
+  emblem(ctx, cx + tr, cy, 20, w.text);
+
+  // corner tag for the square crop (visible when saved as a plain image)
+  ctx.fillStyle = w.text === C.ink ? "rgba(244,231,206,.55)" : "rgba(244,231,206,.45)";
+  ctx.font = MONO(500, 20); ctx.textBaseline = "alphabetic";
+  tracked(ctx, "#FRAMEINGOA", 26, N-26, 3.2, "left");
+}
+
+/* ============================ FORMAT B — boarding pass ============================ */
+function renderPass(ctx){
+  const W = 1080, H = 1350, w = WAYS[S.way], p = passData();
+  const M = 44, cardW = W - M*2, cardH = H - M*2;
+  const name = (S.name || "Your Name").toUpperCase();
+  const stack = S.stack || "add your stack";
+  const title = (S.title || makeTitle()).toUpperCase();
+
+  ctx.fillStyle = C.ink; ctx.fillRect(0,0,W,H);
+
+  ctx.save();
+  roundRect(ctx, M, M, cardW, cardH, 34); ctx.clip();
+
+  // card ground + horizon glow
+  ctx.fillStyle = w.ground === C.ink ? "#0A1E27" : "#061018"; ctx.fillRect(M,M,cardW,cardH);
+  const glow = ctx.createRadialGradient(W*0.80, M+150, 10, W*0.80, M+150, 620);
+  glow.addColorStop(0, hexA(w.a,.34)); glow.addColorStop(.5, hexA(w.b,.10)); glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow; ctx.fillRect(M,M,cardW,cardH);
+
+  // big sun-over-water motif, top right
+  ctx.save(); ctx.globalAlpha = .5; emblem(ctx, W*0.80, M+196, 128, hexA(w.b,.5)); ctx.restore();
+  ctx.fillStyle = grainPattern(ctx); ctx.fillRect(M,M,cardW,cardH);
+
+  const L = M + 42, RGT = W - M - 42, IW = RGT - L;
+
+  /* ---- header ---- */
+  const hy = M + 40;
+  const gg = ctx.createLinearGradient(L, hy, L+66, hy+66);
+  gg.addColorStop(0, w.a); gg.addColorStop(1, w.b);
+  ctx.fillStyle = gg; roundRect(ctx, L, hy, 66, 66, 17); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.font = BLACK(27); ctx.textBaseline = "middle";
+  tracked(ctx, "HH", L+33, hy+35, 1, "center");
+
+  ctx.textBaseline = "alphabetic"; ctx.fillStyle = C.sand;
+  ctx.font = BLACK(27); tracked(ctx, "HACKER HOUSE", L+84, hy+30, 4.6, "left");
+  ctx.fillStyle = w.accent; ctx.font = MONO(500,15);
+  tracked(ctx, "GOA · INDIA", L+84, hy+56, 4.2, "left");
+
+  ctx.fillStyle = C.sand; ctx.font = BLACK(58);
+  tracked(ctx, "2026", RGT, hy+42, 2, "right");
+  ctx.fillStyle = C.sandDim; ctx.font = MONO(500,13);
+  tracked(ctx, "BUILDER PASS", RGT, hy+64, 3.4, "right");
+
+  /* ---- perforation ---- */
+  const perf = hy + 104;
+  ctx.strokeStyle = "rgba(244,231,206,.22)"; ctx.lineWidth = 2; ctx.setLineDash([3,11]); ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(L, perf); ctx.lineTo(RGT, perf); ctx.stroke(); ctx.setLineDash([]);
+
+  /* ---- photo + details ---- */
+  const py = perf + 44, PH = 402;
+  ctx.save();
+  roundRect(ctx, L, py, PH, PH, 22); ctx.clip();
+  if (S.img) drawPhoto(ctx, L, py, PH);
+  else { ctx.fillStyle = "#0F2A34"; ctx.fillRect(L,py,PH,PH); }
+  ctx.restore();
+  ctx.strokeStyle = hexA(w.b,.6); ctx.lineWidth = 2.5;
+  roundRect(ctx, L+1, py+1, PH-2, PH-2, 22); ctx.stroke();
+
+  const cx2 = L + PH + 40, cw = RGT - cx2;
+  let y = py + 26;
+
+  ctx.fillStyle = C.sandDim; ctx.font = MONO(500,13);
+  tracked(ctx, "BUILDER", cx2, y, 3.6, "left"); y += 34;
+
+  ctx.fillStyle = C.sand; ctx.font = BLACK(46);
+  const nameLines = wrap(ctx, name, cw, 2);
+  for (const ln of nameLines){
+    fitTracked(ctx, ln, cx2, y, cw, 46, 22, BLACK, .012, "left");
+    y += 50;
+  }
+  y += 22;
+
+  ctx.fillStyle = C.sandDim; ctx.font = MONO(500,13);
+  tracked(ctx, "STACK / ROLE", cx2, y, 3.6, "left"); y += 30;
+  ctx.fillStyle = S.stack ? w.accent : "#4E656B"; ctx.font = MONO(500,21);
+  for (const ln of wrap(ctx, stack, cw, 2)){ ctx.fillText(ln, cx2, y); y += 28; }
+
+  // gate / seat sit at the bottom of the column, aligned with the photo
+  const gy = py + PH - 8;
+  ctx.fillStyle = C.sandDim; ctx.font = MONO(500,13);
+  tracked(ctx, "GATE", cx2, gy - 34, 3.6, "left");
+  tracked(ctx, "SEAT", cx2 + cw/2, gy - 34, 3.6, "left");
+  ctx.fillStyle = C.sand; ctx.font = BLACK(38);
+  tracked(ctx, p.gate, cx2, gy, 1.5, "left");
+  tracked(ctx, p.seat, cx2 + cw/2, gy, 1.5, "left");
+
+  /* ---- builder title, full width ---- */
+  const ty = py + PH + 46, TH = 152;
+  const tg = ctx.createLinearGradient(L, ty, RGT, ty+TH);
+  tg.addColorStop(0, hexA(w.a,.20)); tg.addColorStop(1, hexA(w.b,.07));
+  ctx.fillStyle = tg; roundRect(ctx, L, ty, IW, TH, 20); ctx.fill();
+  ctx.strokeStyle = hexA(w.b,.35); ctx.lineWidth = 2;
+  roundRect(ctx, L+1, ty+1, IW-2, TH-2, 20); ctx.stroke();
+
+  emblem(ctx, L+44, ty+42, 15, w.accent);
+  ctx.fillStyle = C.sandDim; ctx.font = MONO(500,13);
+  tracked(ctx, "BUILDER TITLE", L+72, ty+45, 3.6, "left");
+  ctx.fillStyle = w.accent;
+  fitTracked(ctx, title, L+34, ty+114, IW-68, 52, 22, BLACK, .03, "left");
+
+  /* ---- footer: barcode + ticket id ---- */
+  const fy = ty + TH + 44;
+  ctx.strokeStyle = "rgba(244,231,206,.14)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(RGT, fy); ctx.stroke();
+
+  let bx = L, seed = p.h;
+  const barTop = fy + 26, barH = 58;
+  ctx.fillStyle = "rgba(244,231,206,.72)";
+  while (bx < L + IW*0.62){
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const bw = 2 + (seed % 6), gap = 2 + ((seed >>> 8) % 5);
+    ctx.fillRect(bx, barTop, bw, barH);
+    bx += bw + gap;
+  }
+  ctx.fillStyle = C.sandDim; ctx.font = MONO(500,15);
+  tracked(ctx, p.id, L, barTop + barH + 26, 3.4, "left");
+
+  ctx.fillStyle = w.accent; ctx.font = BLACK(29);
+  tracked(ctx, "#FRAMEINGOA", RGT, barTop + 30, 2.4, "right");
+  ctx.fillStyle = C.sandDim; ctx.font = MONO(500,14);
+  tracked(ctx, "ADMIT ONE BUILDER", RGT, barTop + 58, 3, "right");
+
+  ctx.restore();
+}
+function hexA(hex, a){
+  const n = parseInt(hex.slice(1),16);
+  return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
+}
+
+/* ============================ render loop ============================ */
+let raf = 0;
+function queue(){ if (!raf) raf = requestAnimationFrame(render); }
+function render(){
+  raf = 0;
+  const A = S.format === "A";
+  if (A){ out.width = 1024; out.height = 1024; } else { out.width = 1080; out.height = 1350; }
+  octx.setTransform(1,0,0,1,0,0);
+  octx.textBaseline = "alphabetic"; octx.textAlign = "left";
+  A ? renderPFP(octx) : renderPass(octx);
+
+  const ready = !!S.img;
+  out.hidden = !ready; empty.hidden = ready;
+  out.classList.toggle("round", A);
+  dlBtn.disabled = shareBtn.disabled = !ready;
+  S.blob = null; S.dirty = true;
+  stageLbl.textContent = A ? "Preview · 1024 × 1024 PNG" : "Preview · 1080 × 1350 PNG";
+  capBox.textContent = A ? CAPTIONS.A : CAPTIONS.B(S.name.trim());
+}
+async function getBlob(){
+  if (S.blob && !S.dirty) return S.blob;
+  S.blob = await new Promise(r => out.toBlob(r, "image/png"));
+  S.dirty = false;
+  return S.blob;
+}
+
+/* ============================ actions ============================ */
+function fileName(){
+  const who = (S.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")) || "builder";
+  return S.format === "A" ? "hh-goa-2026-pfp.png" : `hh-goa-2026-pass-${who}.png`;
+}
+function saveBlob(blob){
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+dlBtn.addEventListener("click", async () => {
+  saveBlob(await getBlob());
+  toast("Saved — " + fileName());
+});
+shareBtn.addEventListener("click", async () => {
+  const blob = await getBlob();
+  const text = S.format === "A" ? CAPTIONS.A : CAPTIONS.B(S.name.trim());
+  const file = new File([blob], fileName(), {type:"image/png"});
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], text}); return; }
+    catch(err){ if (err && err.name === "AbortError") return; }
+  }
+  saveBlob(blob);
+  window.open("https://x.com/intent/post?text=" + encodeURIComponent(text), "_blank", "noopener");
+  toast("Caption is prefilled in X and the image is in your downloads — attach it and post.");
+});
+
+/* ---- tabs ---- */
+function setFormat(f){
+  S.format = f;
+  $("tabA").setAttribute("aria-selected", String(f === "A"));
+  $("tabB").setAttribute("aria-selected", String(f === "B"));
+  fieldsPanel.hidden = f !== "B";
+  hold.classList.remove("reveal"); void hold.offsetWidth; hold.classList.add("reveal");
+  queue();
+}
+$("tabA").addEventListener("click", () => setFormat("A"));
+$("tabB").addEventListener("click", () => setFormat("B"));
+
+/* ---- colourways ---- */
+$("ways").addEventListener("click", e => {
+  const b = e.target.closest("[data-way]"); if (!b) return;
+  S.way = b.dataset.way;
+  [...$("ways").children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  queue();
+});
+
+/* ---- fields ---- */
+fName.addEventListener("input", () => { S.name = fName.value; refreshTitle(); queue(); });
+fStack.addEventListener("input", () => { S.stack = fStack.value; refreshTitle(); queue(); });
+$("reroll").addEventListener("click", () => { S.titleSalt++; refreshTitle(); queue(); });
+function refreshTitle(){ S.title = makeTitle(); fTitle.value = S.title; }
+
+/* ---- upload wiring ---- */
+drop.addEventListener("click", () => fileIn.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileIn.click(); } });
+fileIn.addEventListener("change", () => { takeFile(fileIn.files[0]); fileIn.value = ""; });
+["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) takeFile(f); });
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => e.preventDefault());
+window.addEventListener("paste", e => {
+  const it = [...(e.clipboardData?.files || [])][0];
+  if (it) takeFile(it);
+});
+
+/* ---- go ---- */
+refreshTitle();
+queue();
+})();
+</script>
+
+</body>
+</html>
